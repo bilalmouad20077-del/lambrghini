@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velocità - Luxury Performance</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            carbon: '#0a0a0a',
+            obsidian: '#111111',
+            gunmetal: '#1a1a1a',
+            accent: '#39FF14',
+            gold: '#D4AF37',
+            platinum: '#E5E4E2'
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            rajdhani: ['Rajdhani', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+      height: 100%;
+    }
+    
+    body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+    
+    .app-wrapper {
+      width: 100%;
+      min-height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Carbon fiber texture */
+    .carbon-texture {
+      background: 
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 2px,
+          rgba(255,255,255,0.02) 2px,
+          rgba(255,255,255,0.02) 4px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 2px,
+          rgba(255,255,255,0.02) 2px,
+          rgba(255,255,255,0.02) 4px
+        ),
+        linear-gradient(180deg, #0a0a0a 0%, #111111 100%);
+    }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-dark {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(30px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Neon glow effect */
+    .neon-glow {
+      text-shadow: 
+        0 0 10px currentColor,
+        0 0 20px currentColor,
+        0 0 40px currentColor;
+    }
+
+    .neon-border {
+      box-shadow: 
+        0 0 10px rgba(57, 255, 20, 0.3),
+        0 0 20px rgba(57, 255, 20, 0.2),
+        inset 0 0 10px rgba(57, 255, 20, 0.1);
+    }
+
+    /* Gold shimmer */
+    .gold-shimmer {
+      background: linear-gradient(
+        90deg,
+        #D4AF37 0%,
+        #F4E5B0 25%,
+        #D4AF37 50%,
+        #F4E5B0 75%,
+        #D4AF37 100%
+      );
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Smooth reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(60px);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 3D tilt effect */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .tilt-card:hover {
+      transform: perspective(1000px) rotateX(var(--rotateX)) rotateY(var(--rotateY)) scale(1.02);
+    }
+
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(57, 255, 20, 0) 0%,
+        rgba(57, 255, 20, 0.1) 50%,
+        rgba(57, 255, 20, 0) 100%
+      );
+      opacity: 0;
+      transition: opacity 0.5s;
+      pointer-events: none;
+    }
+
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Speedometer */
+    .speedometer {
+      position: relative;
+      width: 200px;
+      height: 200px;
+    }
+
+    .speedometer-ring {
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .speedometer-ring.active {
+      stroke-dashoffset: var(--offset);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #39FF14, #D4AF37);
+      border-radius: 3px;
+    }
+
+    /* Hero gradient overlay */
+    .hero-gradient {
+      background: 
+        radial-gradient(ellipse at 30% 20%, rgba(57, 255, 20, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%);
+    }
+
+    /* Animated border */
+    .animated-border {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .animated-border::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      padding: 2px;
+      background: linear-gradient(90deg, transparent, #39FF14, #D4AF37, transparent);
+      -webkit-mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+      mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: borderRotate 4s linear infinite;
+    }
+
+    @keyframes borderRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Parallax layers */
+    .parallax-layer {
+      will-change: transform;
+    }
+
+    /* Menu animation */
+    .nav-link {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #39FF14, transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .nav-link:hover::after {
+      transform: translateX(0);
+    }
+
+    /* Pulse effect */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Counter animation */
+    .counter {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Slider */
+    .slider-container {
+      overflow: hidden;
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    /* Video overlay */
+    .video-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(10, 10, 10, 0.9) 0%,
+        rgba(10, 10, 10, 0.3) 50%,
+        rgba(10, 10, 10, 0.9) 100%
+      );
+    }
+
+    /* Form styling */
+    .luxury-input {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .luxury-input:focus {
+      border-color: #39FF14;
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+      outline: none;
+    }
+
+    /* Loading screen */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #0a0a0a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    .loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader {
+      width: 100px;
+      height: 100px;
+      position: relative;
+    }
+
+    .loader::before,
+    .loader::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+
+    .loader::before {
+      border-top-color: #39FF14;
+      animation: spin 1s linear infinite;
+    }
+
+    .loader::after {
+      border-bottom-color: #D4AF37;
+      animation: spin 1.5s linear infinite reverse;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 3D Canvas container */
+    #hero-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    
+    /* Three.js container responsive sizing */
+    .three-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+    }
+    
+    @media (max-width: 768px) {
+      .three-container {
+        min-height: 400px;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-carbon text-white font-rajdhani"><!-- Loading Screen -->
+  <div class="loading-screen" id="loading-screen">
+   <div class="loader"></div>
+  </div>
+  <div class="app-wrapper carbon-texture" id="app-wrapper"><!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-50 glass-dark">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 relative">
+        <svg viewbox="0 0 40 40" class="w-full h-full"><polygon points="20,2 38,20 20,38 2,20" fill="none" stroke="#39FF14" stroke-width="1.5" /> <polygon points="20,8 32,20 20,32 8,20" fill="none" stroke="#D4AF37" stroke-width="1" /> <circle cx="20" cy="20" r="4" fill="#39FF14" />
+        </svg>
+       </div><span class="font-orbitron text-xl font-bold tracking-widest gold-shimmer" id="nav-brand">VELOCITÀ</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8"><a href="#hero" class="nav-link font-orbitron text-sm tracking-wider text-platinum hover:text-accent transition-colors">HOME</a> <a href="#about" class="nav-link font-orbitron text-sm tracking-wider text-platinum hover:text-accent transition-colors">ABOUT</a> <a href="#models" class="nav-link font-orbitron text-sm tracking-wider text-platinum hover:text-accent transition-colors">MODELS</a> <a href="#interior" class="nav-link font-orbitron text-sm tracking-wider text-platinum hover:text-accent transition-colors">INTERIOR</a> <a href="#performance" class="nav-link font-orbitron text-sm tracking-wider text-platinum hover:text-accent transition-colors">PERFORMANCE</a> <a href="#contact" class="nav-link font-orbitron text-sm tracking-wider text-platinum hover:text-accent transition-colors">CONTACT</a>
+      </div><button class="md:hidden text-accent" id="mobile-menu-btn">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+       </svg></button>
+     </div>
+    </div><!-- Mobile Menu -->
+    <div class="md:hidden hidden glass-dark" id="mobile-menu">
+     <div class="px-6 py-4 space-y-4"><a href="#hero" class="block font-orbitron text-sm tracking-wider text-platinum hover:text-accent">HOME</a> <a href="#about" class="block font-orbitron text-sm tracking-wider text-platinum hover:text-accent">ABOUT</a> <a href="#models" class="block font-orbitron text-sm tracking-wider text-platinum hover:text-accent">MODELS</a> <a href="#interior" class="block font-orbitron text-sm tracking-wider text-platinum hover:text-accent">INTERIOR</a> <a href="#performance" class="block font-orbitron text-sm tracking-wider text-platinum hover:text-accent">PERFORMANCE</a> <a href="#contact" class="block font-orbitron text-sm tracking-wider text-platinum hover:text-accent">CONTACT</a>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="three-container">
+     <canvas id="hero-canvas"></canvas>
+    </div>
+    <div class="hero-gradient absolute inset-0 z-10"></div><!-- Hero Content -->
+    <div class="relative z-20 text-center px-6 max-w-5xl mx-auto">
+     <div class="overflow-hidden mb-4">
+      <p class="font-orbitron text-accent text-sm md:text-base tracking-[0.3em] reveal" id="hero-subtitle-text">EXPERIENCE THE FUTURE OF SPEED</p>
+     </div>
+     <div class="overflow-hidden mb-6">
+      <h1 class="font-orbitron text-5xl md:text-7xl lg:text-8xl font-black gold-shimmer reveal" id="hero-title-text">VELOCITÀ</h1>
+     </div>
+     <div class="overflow-hidden mb-4">
+      <h2 class="font-orbitron text-2xl md:text-4xl font-bold text-platinum tracking-wider reveal">HYPERION GT</h2>
+     </div>
+     <div class="overflow-hidden mb-12">
+      <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto reveal">Where raw power meets uncompromising elegance. A symphony of engineering excellence.</p>
+     </div>
+     <div class="flex flex-col sm:flex-row gap-4 justify-center reveal"><button class="group relative px-10 py-4 bg-accent text-carbon font-orbitron font-bold tracking-wider overflow-hidden transition-all hover:shadow-[0_0_40px_rgba(57,255,20,0.5)]" id="cta-button"> <span class="relative z-10" id="cta-text">CONFIGURE NOW</span>
+       <div class="absolute inset-0 bg-white transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div></button> <button class="px-10 py-4 border border-gold text-gold font-orbitron font-bold tracking-wider hover:bg-gold hover:text-carbon transition-all"> EXPLORE </button>
+     </div>
+    </div><!-- Scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20">
+     <div class="w-6 h-10 border-2 border-accent rounded-full flex justify-center pt-2">
+      <div class="w-1 h-2 bg-accent rounded-full animate-bounce"></div>
+     </div>
+    </div><!-- Side decorations -->
+    <div class="absolute left-6 top-1/2 transform -translate-y-1/2 z-20 hidden lg:block">
+     <div class="space-y-4">
+      <div class="w-px h-20 bg-gradient-to-b from-transparent via-accent to-transparent"></div>
+      <p class="font-orbitron text-xs tracking-wider text-accent transform -rotate-90 origin-center translate-y-8">2024</p>
+     </div>
+    </div>
+    <div class="absolute right-6 top-1/2 transform -translate-y-1/2 z-20 hidden lg:block">
+     <div class="space-y-4 text-right">
+      <p class="font-orbitron text-xs tracking-wider text-gold">V12</p>
+      <p class="font-orbitron text-xs tracking-wider text-gray-500">HYBRID</p>
+      <p class="font-orbitron text-xs tracking-wider text-gray-500">AWD</p>
+     </div>
+    </div>
+   </section><!-- About Section -->
+   <section id="about" class="py-32 relative overflow-hidden">
+    <div class="absolute inset-0">
+     <div class="absolute top-0 left-1/4 w-96 h-96 bg-accent/5 rounded-full blur-3xl"></div>
+     <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-gold/5 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+     <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <div class="reveal">
+       <p class="font-orbitron text-accent text-sm tracking-[0.3em] mb-4">THE PINNACLE OF PERFORMANCE</p>
+       <h2 class="font-orbitron text-4xl md:text-5xl font-bold mb-6 gold-shimmer" id="about-title-text">ENGINEERED FOR DOMINANCE</h2>
+       <p class="text-gray-400 text-lg leading-relaxed mb-8">Born from decades of racing heritage and cutting-edge innovation, the Hyperion GT represents the absolute pinnacle of automotive engineering. Every curve, every component, every detail has been meticulously crafted to deliver an experience that transcends transportation.</p>
+       <p class="text-gray-400 text-lg leading-relaxed mb-8">With a hybrid powertrain producing over 1,000 horsepower and advanced aerodynamics developed in our state-of-the-art wind tunnel, this is not merely a car—it is a statement of technological supremacy.</p>
+       <div class="flex gap-8">
+        <div class="text-center">
+         <div class="font-orbitron text-4xl font-black text-accent counter" data-target="1015">
+          0
+         </div>
+         <p class="text-sm text-gray-500 tracking-wider">HORSEPOWER</p>
+        </div>
+        <div class="text-center">
+         <div class="font-orbitron text-4xl font-black text-gold counter" data-target="2.5">
+          0
+         </div>
+         <p class="text-sm text-gray-500 tracking-wider">0-100 KM/H</p>
+        </div>
+        <div class="text-center">
+         <div class="font-orbitron text-4xl font-black text-platinum counter" data-target="380">
+          0
+         </div>
+         <p class="text-sm text-gray-500 tracking-wider">TOP SPEED</p>
+        </div>
+       </div>
+      </div>
+      <div class="reveal">
+       <div class="relative">
+        <div class="glass p-8 rounded-lg">
+         <div class="aspect-video bg-obsidian rounded-lg overflow-hidden relative"><!-- Abstract car silhouette -->
+          <svg viewbox="0 0 400 200" class="w-full h-full"><defs>
+            <lineargradient id="carGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+             <stop offset="0%" stop-color="#39FF14" stop-opacity="0.3" />
+             <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.5" />
+             <stop offset="100%" stop-color="#39FF14" stop-opacity="0.3" />
+            </lineargradient>
+            <filter id="glow">
+             <fegaussianblur stddeviation="3" result="coloredBlur" />
+             <femerge>
+              <femergenode in="coloredBlur" />
+              <femergenode in="SourceGraphic" />
+             </femerge>
+            </filter>
+           </defs> <!-- Car body silhouette --> <path d="M50,140 L80,120 L120,100 L180,90 L280,85 L340,95 L360,110 L370,130 L350,145 L50,145 Z" fill="url(#carGradient)" filter="url(#glow)" /> <!-- Window --> <path d="M130,105 L170,92 L240,88 L260,95 L200,100 Z" fill="rgba(57,255,20,0.2)" /> <!-- Wheels --> <circle cx="110" cy="145" r="25" fill="none" stroke="#39FF14" stroke-width="2" filter="url(#glow)" /> <circle cx="110" cy="145" r="15" fill="none" stroke="#D4AF37" stroke-width="1" /> <circle cx="310" cy="145" r="25" fill="none" stroke="#39FF14" stroke-width="2" filter="url(#glow)" /> <circle cx="310" cy="145" r="15" fill="none" stroke="#D4AF37" stroke-width="1" /> <!-- Accent lines --> <line x1="80" y1="130" x2="340" y2="125" stroke="#39FF14" stroke-width="1" opacity="0.5" /> <line x1="180" y1="90" x2="280" y2="86" stroke="#D4AF37" stroke-width="2" />
+          </svg>
+         </div>
+        </div><!-- Floating specs -->
+        <div class="absolute -top-4 -right-4 glass p-4 rounded-lg">
+         <p class="font-orbitron text-xs text-accent">V12 HYBRID</p>
+         <p class="font-orbitron text-2xl font-bold text-white">6.5L</p>
+        </div>
+        <div class="absolute -bottom-4 -left-4 glass p-4 rounded-lg">
+         <p class="font-orbitron text-xs text-gold">TORQUE</p>
+         <p class="font-orbitron text-2xl font-bold text-white">900 NM</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Models Section -->
+   <section id="models" class="py-32 bg-obsidian/50">
+    <div class="max-w-7xl mx-auto px-6">
+     <div class="text-center mb-16 reveal">
+      <p class="font-orbitron text-accent text-sm tracking-[0.3em] mb-4">COLLECTION</p>
+      <h2 class="font-orbitron text-4xl md:text-5xl font-bold gold-shimmer">SELECT YOUR LEGEND</h2>
+     </div>
+     <div class="grid md:grid-cols-3 gap-8"><!-- Model Card 1 -->
+      <div class="tilt-card glass rounded-lg overflow-hidden reveal cursor-pointer" style="--rotateX: 0deg; --rotateY: 0deg;">
+       <div class="p-6">
+        <div class="aspect-video bg-carbon rounded-lg mb-6 flex items-center justify-center relative overflow-hidden">
+         <svg viewbox="0 0 200 100" class="w-3/4 h-3/4"><defs>
+           <lineargradient id="model1Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#39FF14" />
+            <stop offset="100%" stop-color="#D4AF37" />
+           </lineargradient>
+          </defs> <path d="M20,70 L40,55 L70,45 L130,40 L170,50 L185,65 L180,75 L20,75 Z" fill="none" stroke="url(#model1Grad)" stroke-width="2" /> <circle cx="55" cy="75" r="12" fill="none" stroke="#39FF14" stroke-width="2" /> <circle cx="155" cy="75" r="12" fill="none" stroke="#39FF14" stroke-width="2" />
+         </svg>
+         <div class="absolute top-3 right-3 bg-accent/20 px-3 py-1 rounded"><span class="font-orbitron text-xs text-accent">COUPE</span>
+         </div>
+        </div>
+        <h3 class="font-orbitron text-xl font-bold text-white mb-2">HYPERION GT</h3>
+        <p class="text-gray-400 text-sm mb-4">The ultimate expression of speed and luxury.</p>
+        <div class="flex justify-between items-center">
+         <div>
+          <p class="font-orbitron text-accent text-lg font-bold">€485,000</p>
+          <p class="text-xs text-gray-500">Starting price</p>
+         </div>
+         <div class="text-right">
+          <p class="font-orbitron text-white">1,015 HP</p>
+          <p class="text-xs text-gray-500">2.5s 0-100</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Model Card 2 -->
+      <div class="tilt-card glass rounded-lg overflow-hidden reveal cursor-pointer" style="--rotateX: 0deg; --rotateY: 0deg;">
+       <div class="p-6">
+        <div class="aspect-video bg-carbon rounded-lg mb-6 flex items-center justify-center relative overflow-hidden">
+         <svg viewbox="0 0 200 100" class="w-3/4 h-3/4"><defs>
+           <lineargradient id="model2Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#D4AF37" />
+            <stop offset="100%" stop-color="#E5E4E2" />
+           </lineargradient>
+          </defs> <path d="M15,70 L35,50 L60,40 L140,38 L175,55 L188,68 L182,78 L15,78 Z" fill="none" stroke="url(#model2Grad)" stroke-width="2" /> <circle cx="50" cy="78" r="14" fill="none" stroke="#D4AF37" stroke-width="2" /> <circle cx="160" cy="78" r="14" fill="none" stroke="#D4AF37" stroke-width="2" /> <path d="M60,42 L120,38" stroke="#E5E4E2" stroke-width="3" />
+         </svg>
+         <div class="absolute top-3 right-3 bg-gold/20 px-3 py-1 rounded"><span class="font-orbitron text-xs text-gold">ROADSTER</span>
+         </div>
+        </div>
+        <h3 class="font-orbitron text-xl font-bold text-white mb-2">HYPERION SPIDER</h3>
+        <p class="text-gray-400 text-sm mb-4">Open-air exhilaration meets raw performance.</p>
+        <div class="flex justify-between items-center">
+         <div>
+          <p class="font-orbitron text-gold text-lg font-bold">€545,000</p>
+          <p class="text-xs text-gray-500">Starting price</p>
+         </div>
+         <div class="text-right">
+          <p class="font-orbitron text-white">985 HP</p>
+          <p class="text-xs text-gray-500">2.7s 0-100</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Model Card 3 -->
+      <div class="tilt-card glass rounded-lg overflow-hidden reveal cursor-pointer" style="--rotateX: 0deg; --rotateY: 0deg;">
+       <div class="p-6">
+        <div class="aspect-video bg-carbon rounded-lg mb-6 flex items-center justify-center relative overflow-hidden">
+         <svg viewbox="0 0 200 100" class="w-3/4 h-3/4"><defs>
+           <lineargradient id="model3Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#E5E4E2" />
+            <stop offset="100%" stop-color="#39FF14" />
+           </lineargradient>
+          </defs> <path d="M10,68 L30,48 L55,35 L145,32 L180,50 L192,65 L188,78 L10,78 Z" fill="none" stroke="url(#model3Grad)" stroke-width="2" /> <circle cx="48" cy="78" r="15" fill="none" stroke="#E5E4E2" stroke-width="2" /> <circle cx="165" cy="78" r="15" fill="none" stroke="#E5E4E2" stroke-width="2" /> <path d="M150,35 L185,30" stroke="#39FF14" stroke-width="2" />
+         </svg>
+         <div class="absolute top-3 right-3 bg-platinum/20 px-3 py-1 rounded"><span class="font-orbitron text-xs text-platinum">TRACK</span>
+         </div>
+        </div>
+        <h3 class="font-orbitron text-xl font-bold text-white mb-2">HYPERION TRACK</h3>
+        <p class="text-gray-400 text-sm mb-4">Born on the track, built for victory.</p>
+        <div class="flex justify-between items-center">
+         <div>
+          <p class="font-orbitron text-platinum text-lg font-bold">€695,000</p>
+          <p class="text-xs text-gray-500">Starting price</p>
+         </div>
+         <div class="text-right">
+          <p class="font-orbitron text-white">1,150 HP</p>
+          <p class="text-xs text-gray-500">2.3s 0-100</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Interior Gallery Section -->
+   <section id="interior" class="py-32 relative overflow-hidden">
+    <div class="absolute inset-0">
+     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gold/5 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+     <div class="text-center mb-16 reveal">
+      <p class="font-orbitron text-gold text-sm tracking-[0.3em] mb-4">CRAFTSMANSHIP</p>
+      <h2 class="font-orbitron text-4xl md:text-5xl font-bold gold-shimmer">INTERIOR EXCELLENCE</h2>
+     </div>
+     <div class="slider-container rounded-lg overflow-hidden reveal">
+      <div class="slider-track" id="interior-slider"><!-- Slide 1 -->
+       <div class="min-w-full p-4">
+        <div class="glass rounded-lg p-8">
+         <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="aspect-video bg-carbon rounded-lg flex items-center justify-center">
+           <svg viewbox="0 0 300 150" class="w-full h-full p-8"><!-- Dashboard representation --> <rect x="20" y="30" width="260" height="90" rx="10" fill="none" stroke="#D4AF37" stroke-width="1" /> <rect x="40" y="45" width="80" height="50" rx="5" fill="rgba(57,255,20,0.1)" stroke="#39FF14" stroke-width="1" /> <rect x="140" y="45" width="120" height="50" rx="5" fill="rgba(212,175,55,0.1)" stroke="#D4AF37" stroke-width="1" /> <!-- Steering wheel --> <circle cx="80" cy="120" r="20" fill="none" stroke="#E5E4E2" stroke-width="2" /> <circle cx="80" cy="120" r="8" fill="rgba(57,255,20,0.3)" /> <!-- Center console --> <rect x="180" y="100" width="40" height="40" rx="3" fill="rgba(212,175,55,0.2)" stroke="#D4AF37" stroke-width="1" />
+           </svg>
+          </div>
+          <div>
+           <h3 class="font-orbitron text-2xl font-bold text-white mb-4">DRIVER-CENTRIC COCKPIT</h3>
+           <p class="text-gray-400 mb-6">Every control, every surface, every detail is oriented toward the driver. Hand-stitched Alcantara, carbon fiber accents, and a fully digital instrument cluster create an environment of focused luxury.</p>
+           <ul class="space-y-2">
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-accent rounded-full"></span> 12.3" Digital Instrument Cluster</li>
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-gold rounded-full"></span> Hand-stitched Nappa Leather</li>
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-platinum rounded-full"></span> Forged Carbon Fiber Trim</li>
+           </ul>
+          </div>
+         </div>
+        </div>
+       </div><!-- Slide 2 -->
+       <div class="min-w-full p-4">
+        <div class="glass rounded-lg p-8">
+         <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="aspect-video bg-carbon rounded-lg flex items-center justify-center">
+           <svg viewbox="0 0 300 150" class="w-full h-full p-8"><!-- Seat representation --> <path d="M80,130 L80,50 Q80,30 100,30 L200,30 Q220,30 220,50 L220,130" fill="none" stroke="#D4AF37" stroke-width="2" /> <path d="M100,130 L100,60 L200,60 L200,130" fill="rgba(212,175,55,0.1)" /> <!-- Stitching pattern --> <line x1="120" y1="60" x2="120" y2="130" stroke="#39FF14" stroke-width="1" stroke-dasharray="5,5" /> <line x1="150" y1="60" x2="150" y2="130" stroke="#39FF14" stroke-width="1" stroke-dasharray="5,5" /> <line x1="180" y1="60" x2="180" y2="130" stroke="#39FF14" stroke-width="1" stroke-dasharray="5,5" /> <!-- Headrest --> <ellipse cx="150" cy="40" rx="30" ry="15" fill="rgba(57,255,20,0.2)" stroke="#39FF14" stroke-width="1" />
+           </svg>
+          </div>
+          <div>
+           <h3 class="font-orbitron text-2xl font-bold text-white mb-4">RACING BUCKET SEATS</h3>
+           <p class="text-gray-400 mb-6">Developed with racing champions, our carbon-shell bucket seats provide unparalleled support during high-G maneuvers while maintaining supreme comfort for grand touring.</p>
+           <ul class="space-y-2">
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-accent rounded-full"></span> Carbon Fiber Shell Construction</li>
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-gold rounded-full"></span> 18-Way Electric Adjustment</li>
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-platinum rounded-full"></span> Heating &amp; Ventilation System</li>
+           </ul>
+          </div>
+         </div>
+        </div>
+       </div><!-- Slide 3 -->
+       <div class="min-w-full p-4">
+        <div class="glass rounded-lg p-8">
+         <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="aspect-video bg-carbon rounded-lg flex items-center justify-center">
+           <svg viewbox="0 0 300 150" class="w-full h-full p-8"><!-- Sound system representation --> <circle cx="150" cy="75" r="50" fill="none" stroke="#D4AF37" stroke-width="1" /> <circle cx="150" cy="75" r="35" fill="none" stroke="#39FF14" stroke-width="1" /> <circle cx="150" cy="75" r="20" fill="rgba(57,255,20,0.3)" /> <!-- Sound waves --> <path d="M60,75 Q30,40 60,5" fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.5" /> <path d="M50,75 Q20,40 50,5" fill="none" stroke="#D4AF37" stroke-width="1" opacity="0.3" /> <path d="M240,75 Q270,40 240,5" fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.5" /> <path d="M250,75 Q280,40 250,5" fill="none" stroke="#D4AF37" stroke-width="1" opacity="0.3" /> <path d="M60,75 Q30,110 60,145" fill="none" stroke="#39FF14" stroke-width="2" opacity="0.5" /> <path d="M240,75 Q270,110 240,145" fill="none" stroke="#39FF14" stroke-width="2" opacity="0.5" />
+           </svg>
+          </div>
+          <div>
+           <h3 class="font-orbitron text-2xl font-bold text-white mb-4">IMMERSIVE AUDIO</h3>
+           <p class="text-gray-400 mb-6">A bespoke 21-speaker audio system engineered specifically for the Hyperion's acoustic architecture delivers concert-hall sound quality that rivals the engine's symphony.</p>
+           <ul class="space-y-2">
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-accent rounded-full"></span> 21 Premium Speakers</li>
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-gold rounded-full"></span> 3,000 Watt Amplification</li>
+            <li class="flex items-center gap-3 text-gray-300"><span class="w-2 h-2 bg-platinum rounded-full"></span> Active Noise Cancellation</li>
+           </ul>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Slider controls -->
+      <div class="flex justify-center gap-4 mt-8"><button class="w-12 h-12 glass rounded-full flex items-center justify-center hover:bg-accent/20 transition-colors" id="slider-prev">
+        <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg></button>
+       <div class="flex items-center gap-2" id="slider-dots"><button class="w-3 h-3 rounded-full bg-accent transition-colors slider-dot active"></button> <button class="w-3 h-3 rounded-full bg-gray-600 hover:bg-gold transition-colors slider-dot"></button> <button class="w-3 h-3 rounded-full bg-gray-600 hover:bg-gold transition-colors slider-dot"></button>
+       </div><button class="w-12 h-12 glass rounded-full flex items-center justify-center hover:bg-accent/20 transition-colors" id="slider-next">
+        <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg></button>
+      </div>
+     </div>
+    </div>
+   </section><!-- Performance Stats Section -->
+   <section id="performance" class="py-32 bg-obsidian/50 relative overflow-hidden">
+    <div class="absolute inset-0">
+     <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-accent/5 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+     <div class="text-center mb-16 reveal">
+      <p class="font-orbitron text-accent text-sm tracking-[0.3em] mb-4">SPECIFICATIONS</p>
+      <h2 class="font-orbitron text-4xl md:text-5xl font-bold gold-shimmer">PERFORMANCE DATA</h2>
+     </div>
+     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8"><!-- Speedometer 1 -->
+      <div class="glass rounded-lg p-6 text-center reveal">
+       <div class="speedometer mx-auto mb-4">
+        <svg viewbox="0 0 200 200" class="w-full h-full"><defs>
+          <lineargradient id="speedGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+           <stop offset="0%" stop-color="#39FF14" />
+           <stop offset="100%" stop-color="#D4AF37" />
+          </lineargradient>
+         </defs> <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8" /> <circle cx="100" cy="100" r="90" fill="none" stroke="url(#speedGrad1)" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="88" stroke-linecap="round" transform="rotate(-90 100 100)" class="speedometer-ring" style="--offset: 88;" /> <text x="100" y="95" text-anchor="middle" class="font-orbitron text-3xl font-bold fill-white">
+          380
+         </text> <text x="100" y="120" text-anchor="middle" class="font-rajdhani text-sm fill-gray-400">
+          KM/H
+         </text>
+        </svg>
+       </div>
+       <h3 class="font-orbitron text-lg font-bold text-white">TOP SPEED</h3>
+       <p class="text-sm text-gray-400">Electronically limited</p>
+      </div><!-- Speedometer 2 -->
+      <div class="glass rounded-lg p-6 text-center reveal">
+       <div class="speedometer mx-auto mb-4">
+        <svg viewbox="0 0 200 200" class="w-full h-full"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8" /> <circle cx="100" cy="100" r="90" fill="none" stroke="#D4AF37" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="352" stroke-linecap="round" transform="rotate(-90 100 100)" class="speedometer-ring" style="--offset: 352;" /> <text x="100" y="95" text-anchor="middle" class="font-orbitron text-3xl font-bold fill-white">
+          2.5
+         </text> <text x="100" y="120" text-anchor="middle" class="font-rajdhani text-sm fill-gray-400">
+          SECONDS
+         </text>
+        </svg>
+       </div>
+       <h3 class="font-orbitron text-lg font-bold text-white">0-100 KM/H</h3>
+       <p class="text-sm text-gray-400">Launch control active</p>
+      </div><!-- Speedometer 3 -->
+      <div class="glass rounded-lg p-6 text-center reveal">
+       <div class="speedometer mx-auto mb-4">
+        <svg viewbox="0 0 200 200" class="w-full h-full"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8" /> <circle cx="100" cy="100" r="90" fill="none" stroke="#E5E4E2" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="44" stroke-linecap="round" transform="rotate(-90 100 100)" class="speedometer-ring" style="--offset: 44;" /> <text x="100" y="95" text-anchor="middle" class="font-orbitron text-3xl font-bold fill-white">
+          1,015
+         </text> <text x="100" y="120" text-anchor="middle" class="font-rajdhani text-sm fill-gray-400">
+          HP
+         </text>
+        </svg>
+       </div>
+       <h3 class="font-orbitron text-lg font-bold text-white">POWER OUTPUT</h3>
+       <p class="text-sm text-gray-400">Combined hybrid system</p>
+      </div><!-- Speedometer 4 -->
+      <div class="glass rounded-lg p-6 text-center reveal">
+       <div class="speedometer mx-auto mb-4">
+        <svg viewbox="0 0 200 200" class="w-full h-full"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8" /> <circle cx="100" cy="100" r="90" fill="none" stroke="#39FF14" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="132" stroke-linecap="round" transform="rotate(-90 100 100)" class="speedometer-ring" style="--offset: 132;" /> <text x="100" y="95" text-anchor="middle" class="font-orbitron text-3xl font-bold fill-white">
+          900
+         </text> <text x="100" y="120" text-anchor="middle" class="font-rajdhani text-sm fill-gray-400">
+          NM
+         </text>
+        </svg>
+       </div>
+       <h3 class="font-orbitron text-lg font-bold text-white">TORQUE</h3>
+       <p class="text-sm text-gray-400">Instant delivery</p>
+      </div>
+     </div><!-- Additional specs -->
+     <div class="mt-16 grid md:grid-cols-3 gap-8">
+      <div class="glass rounded-lg p-6 reveal">
+       <div class="flex items-center gap-4 mb-4">
+        <div class="w-12 h-12 rounded-lg bg-accent/20 flex items-center justify-center">
+         <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+         </svg>
+        </div>
+        <div>
+         <h4 class="font-orbitron font-bold text-white">HYBRID SYSTEM</h4>
+         <p class="text-sm text-gray-400">V12 + Electric Motor</p>
+        </div>
+       </div>
+       <div class="space-y-2">
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Engine</span> <span class="text-white">6.5L V12 Naturally Aspirated</span>
+        </div>
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Electric Motor</span> <span class="text-white">200 HP Front Axle</span>
+        </div>
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Battery</span> <span class="text-white">3.8 kWh Supercapacitor</span>
+        </div>
+       </div>
+      </div>
+      <div class="glass rounded-lg p-6 reveal">
+       <div class="flex items-center gap-4 mb-4">
+        <div class="w-12 h-12 rounded-lg bg-gold/20 flex items-center justify-center">
+         <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+         </svg>
+        </div>
+        <div>
+         <h4 class="font-orbitron font-bold text-white">TRANSMISSION</h4>
+         <p class="text-sm text-gray-400">7-Speed Sequential</p>
+        </div>
+       </div>
+       <div class="space-y-2">
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Type</span> <span class="text-white">ISR (Independent Shifting Rods)</span>
+        </div>
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Shift Time</span> <span class="text-white">50 milliseconds</span>
+        </div>
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Drive</span> <span class="text-white">All-Wheel Drive</span>
+        </div>
+       </div>
+      </div>
+      <div class="glass rounded-lg p-6 reveal">
+       <div class="flex items-center gap-4 mb-4">
+        <div class="w-12 h-12 rounded-lg bg-platinum/20 flex items-center justify-center">
+         <svg class="w-6 h-6 text-platinum" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+         </svg>
+        </div>
+        <div>
+         <h4 class="font-orbitron font-bold text-white">CONSTRUCTION</h4>
+         <p class="text-sm text-gray-400">Carbon Fiber Monocoque</p>
+        </div>
+       </div>
+       <div class="space-y-2">
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Dry Weight</span> <span class="text-white">1,525 kg</span>
+        </div>
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Distribution</span> <span class="text-white">42% Front / 58% Rear</span>
+        </div>
+        <div class="flex justify-between text-sm"><span class="text-gray-400">Downforce</span> <span class="text-white">830 kg @ 280 km/h</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Video Section -->
+   <section class="relative h-screen min-h-[600px] overflow-hidden">
+    <div class="absolute inset-0 bg-obsidian"><!-- Cinematic video placeholder with animated background -->
+     <div class="w-full h-full relative">
+      <div class="absolute inset-0 bg-gradient-to-br from-carbon via-obsidian to-gunmetal"><!-- Animated light streaks -->
+       <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-accent to-transparent opacity-30 animate-pulse"></div>
+        <div class="absolute top-1/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold to-transparent opacity-20 animate-pulse" style="animation-delay: 0.5s;"></div>
+        <div class="absolute top-2/3 left-0 w-full h-px bg-gradient-to-r from-transparent via-platinum to-transparent opacity-20 animate-pulse" style="animation-delay: 1s;"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="video-overlay absolute inset-0 z-10"></div>
+    <div class="relative z-20 h-full flex flex-col items-center justify-center text-center px-6">
+     <div class="reveal">
+      <p class="font-orbitron text-accent text-sm tracking-[0.3em] mb-4">EXPERIENCE THE SOUND</p>
+      <h2 class="font-orbitron text-4xl md:text-6xl font-bold gold-shimmer mb-8">SYMPHONY OF POWER</h2><!-- Play button --> <button class="group relative w-24 h-24 mx-auto" id="play-btn">
+       <div class="absolute inset-0 rounded-full border-2 border-accent animate-ping opacity-30"></div>
+       <div class="absolute inset-0 rounded-full border-2 border-accent"></div>
+       <div class="absolute inset-2 rounded-full bg-accent/20 backdrop-blur-sm flex items-center justify-center group-hover:bg-accent/40 transition-colors">
+        <svg class="w-8 h-8 text-accent ml-1" fill="currentColor" viewbox="0 0 24 24"><path d="M8 5v14l11-7z" />
+        </svg>
+       </div></button>
+      <p class="mt-8 text-gray-400 max-w-xl mx-auto">Listen to the unmistakable roar of the naturally aspirated V12 engine—a masterpiece of mechanical engineering that produces a symphony unlike any other.</p>
+     </div>
+    </div>
+   </section><!-- Contact Section -->
+   <section id="contact" class="py-32 relative overflow-hidden">
+    <div class="absolute inset-0">
+     <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-accent/5 rounded-full blur-3xl"></div>
+     <div class="absolute top-0 right-1/4 w-96 h-96 bg-gold/5 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+     <div class="grid lg:grid-cols-2 gap-16">
+      <div class="reveal">
+       <p class="font-orbitron text-accent text-sm tracking-[0.3em] mb-4">EXCLUSIVE ACCESS</p>
+       <h2 class="font-orbitron text-4xl md:text-5xl font-bold gold-shimmer mb-6">BEGIN YOUR JOURNEY</h2>
+       <p class="text-gray-400 text-lg mb-8">Each Hyperion is crafted exclusively for its owner. Request a private consultation with our specialists to begin the journey toward owning the pinnacle of automotive excellence.</p>
+       <div class="space-y-6">
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-lg bg-accent/20 flex items-center justify-center">
+          <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+         </div>
+         <div>
+          <h4 class="font-orbitron font-bold text-white">HEADQUARTERS</h4>
+          <p class="text-gray-400">Sant'Agata Bolognese, Italy</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-lg bg-gold/20 flex items-center justify-center">
+          <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+         </div>
+         <div>
+          <h4 class="font-orbitron font-bold text-white">EMAIL</h4>
+          <p class="text-gray-400">concierge@velocita.com</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-4">
+         <div class="w-12 h-12 rounded-lg bg-platinum/20 flex items-center justify-center">
+          <svg class="w-6 h-6 text-platinum" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+          </svg>
+         </div>
+         <div>
+          <h4 class="font-orbitron font-bold text-white">PHONE</h4>
+          <p class="text-gray-400">+39 051 681 7611</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="reveal">
+       <form class="glass rounded-lg p-8 space-y-6" id="contact-form">
+        <div class="grid md:grid-cols-2 gap-6">
+         <div><label for="firstName" class="block font-orbitron text-sm text-gray-400 mb-2">FIRST NAME</label> <input type="text" id="firstName" class="luxury-input w-full px-4 py-3 rounded-lg text-white font-rajdhani" placeholder="John" required>
+         </div>
+         <div><label for="lastName" class="block font-orbitron text-sm text-gray-400 mb-2">LAST NAME</label> <input type="text" id="lastName" class="luxury-input w-full px-4 py-3 rounded-lg text-white font-rajdhani" placeholder="Doe" required>
+         </div>
+        </div>
+        <div><label for="email" class="block font-orbitron text-sm text-gray-400 mb-2">EMAIL</label> <input type="email" id="email" class="luxury-input w-full px-4 py-3 rounded-lg text-white font-rajdhani" placeholder="john@example.com" required>
+        </div>
+        <div><label for="phone" class="block font-orbitron text-sm text-gray-400 mb-2">PHONE</label> <input type="tel" id="phone" class="luxury-input w-full px-4 py-3 rounded-lg text-white font-rajdhani" placeholder="+1 234 567 8900">
+        </div>
+        <div><label for="model" class="block font-orbitron text-sm text-gray-400 mb-2">MODEL OF INTEREST</label> <select id="model" class="luxury-input w-full px-4 py-3 rounded-lg text-white font-rajdhani bg-transparent"> <option value="" class="bg-obsidian">Select a model</option> <option value="gt" class="bg-obsidian">Hyperion GT - €485,000</option> <option value="spider" class="bg-obsidian">Hyperion Spider - €545,000</option> <option value="track" class="bg-obsidian">Hyperion Track - €695,000</option> </select>
+        </div>
+        <div><label for="message" class="block font-orbitron text-sm text-gray-400 mb-2">MESSAGE</label> <textarea id="message" rows="4" class="luxury-input w-full px-4 py-3 rounded-lg text-white font-rajdhani resize-none" placeholder="Tell us about your requirements..."></textarea>
+        </div><button type="submit" class="w-full py-4 bg-accent text-carbon font-orbitron font-bold tracking-wider hover:shadow-[0_0_40px_rgba(57,255,20,0.5)] transition-all relative overflow-hidden group"> <span class="relative z-10">REQUEST CONSULTATION</span>
+         <div class="absolute inset-0 bg-gold transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div></button>
+        <p class="text-xs text-gray-500 text-center">By submitting this form, you agree to our privacy policy and terms of service.</p>
+       </form>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="py-16 border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6">
+     <div class="grid md:grid-cols-4 gap-12 mb-12">
+      <div>
+       <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 relative">
+         <svg viewbox="0 0 40 40" class="w-full h-full"><polygon points="20,2 38,20 20,38 2,20" fill="none" stroke="#39FF14" stroke-width="1.5" /> <polygon points="20,8 32,20 20,32 8,20" fill="none" stroke="#D4AF37" stroke-width="1" /> <circle cx="20" cy="20" r="4" fill="#39FF14" />
+         </svg>
+        </div><span class="font-orbitron text-xl font-bold tracking-widest gold-shimmer" id="footer-brand">VELOCITÀ</span>
+       </div>
+       <p class="text-gray-400 text-sm">Crafting the future of automotive excellence since 1963. Every vehicle is a masterpiece of engineering and design.</p>
+      </div>
+      <div>
+       <h4 class="font-orbitron font-bold text-white mb-4">MODELS</h4>
+       <ul class="space-y-2 text-sm text-gray-400">
+        <li><a href="#" class="hover:text-accent transition-colors">Hyperion GT</a></li>
+        <li><a href="#" class="hover:text-accent transition-colors">Hyperion Spider</a></li>
+        <li><a href="#" class="hover:text-accent transition-colors">Hyperion Track</a></li>
+        <li><a href="#" class="hover:text-accent transition-colors">Limited Editions</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-orbitron font-bold text-white mb-4">COMPANY</h4>
+       <ul class="space-y-2 text-sm text-gray-400">
+        <li><a href="#" class="hover:text-accent transition-colors">About Us</a></li>
+        <li><a href="#" class="hover:text-accent transition-colors">Heritage</a></li>
+        <li><a href="#" class="hover:text-accent transition-colors">Motorsport</a></li>
+        <li><a href="#" class="hover:text-accent transition-colors">Careers</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-orbitron font-bold text-white mb-4">CONNECT</h4>
+       <div class="flex gap-4"><a href="#" class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center hover:bg-accent/20 transition-colors group">
+         <svg class="w-5 h-5 text-gray-400 group-hover:text-accent" fill="currentColor" viewbox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
+         </svg></a> <a href="#" class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center hover:bg-accent/20 transition-colors group">
+         <svg class="w-5 h-5 text-gray-400 group-hover:text-accent" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+         </svg></a> <a href="#" class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center hover:bg-accent/20 transition-colors group">
+         <svg class="w-5 h-5 text-gray-400 group-hover:text-accent" fill="currentColor" viewbox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+         </svg></a> <a href="#" class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center hover:bg-accent/20 transition-colors group">
+         <svg class="w-5 h-5 text-gray-400 group-hover:text-accent" fill="currentColor" viewbox="0 0 24 24"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z" />
+         </svg></a>
+       </div>
+      </div>
+     </div>
+     <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+      <p class="text-sm text-gray-500">© 2024 Velocità Automobili S.p.A. All rights reserved.</p>
+      <div class="flex gap-6 text-sm text-gray-500"><a href="#" class="hover:text-accent transition-colors">Privacy Policy</a> <a href="#" class="hover:text-accent transition-colors">Terms of Service</a> <a href="#" class="hover:text-accent transition-colors">Cookie Settings</a>
+      </div>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      brand_name: 'VELOCITÀ',
+      hero_title: 'VELOCITÀ',
+      hero_subtitle: 'EXPERIENCE THE FUTURE OF SPEED',
+      about_title: 'ENGINEERED FOR DOMINANCE',
+      cta_text: 'CONFIGURE NOW',
+      background_color: '#0a0a0a',
+      accent_color: '#39FF14',
+      gold_color: '#D4AF37',
+      text_color: '#E5E4E2',
+      secondary_surface_color: '#111111',
+      font_family: 'Orbitron',
+      font_size: 16
+    };
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          // Update brand names
+          const navBrand = document.getElementById('nav-brand');
+          const footerBrand = document.getElementById('footer-brand');
+          if (navBrand) navBrand.textContent = config.brand_name || defaultConfig.brand_name;
+          if (footerBrand) footerBrand.textContent = config.brand_name || defaultConfig.brand_name;
+
+          // Update hero text
+          const heroTitle = document.getElementById('hero-title-text');
+          const heroSubtitle = document.getElementById('hero-subtitle-text');
+          if (heroTitle) heroTitle.textContent = config.hero_title || defaultConfig.hero_title;
+          if (heroSubtitle) heroSubtitle.textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+
+          // Update about title
+          const aboutTitle = document.getElementById('about-title-text');
+          if (aboutTitle) aboutTitle.textContent = config.about_title || defaultConfig.about_title;
+
+          // Update CTA text
+          const ctaText = document.getElementById('cta-text');
+          if (ctaText) ctaText.textContent = config.cta_text || defaultConfig.cta_text;
+
+          // Update colors
+          const bgColor = config.background_color || defaultConfig.background_color;
+          const accentColor = config.accent_color || defaultConfig.accent_color;
+          const goldColor = config.gold_color || defaultConfig.gold_color;
+          const textColor = config.text_color || defaultConfig.text_color;
+          const surfaceColor = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+
+          document.documentElement.style.setProperty('--bg-color', bgColor);
+          document.documentElement.style.setProperty('--accent-color', accentColor);
+          document.documentElement.style.setProperty('--gold-color', goldColor);
+          document.documentElement.style.setProperty('--text-color', textColor);
+          document.documentElement.style.setProperty('--surface-color', surfaceColor);
+
+          // Update font
+          const fontFamily = config.font_family || defaultConfig.font_family;
+          const fontSize = config.font_size || defaultConfig.font_size;
+          document.querySelectorAll('.font-orbitron').forEach(el => {
+            el.style.fontFamily = `${fontFamily}, sans-serif`;
+          });
+          document.body.style.fontSize = `${fontSize}px`;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+            },
+            {
+              get: () => config.secondary_surface_color || defaultConfig.secondary_surface_color,
+              set: (value) => { config.secondary_surface_color = value; window.elementSdk.setConfig({ secondary_surface_color: value }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => { config.accent_color = value; window.elementSdk.setConfig({ accent_color: value }); }
+            },
+            {
+              get: () => config.gold_color || defaultConfig.gold_color,
+              set: (value) => { config.gold_color = value; window.elementSdk.setConfig({ gold_color: value }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => { config.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => { config.font_size = value; window.elementSdk.setConfig({ font_size: value }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['brand_name', config.brand_name || defaultConfig.brand_name],
+          ['hero_title', config.hero_title || defaultConfig.hero_title],
+          ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+          ['about_title', config.about_title || defaultConfig.about_title],
+          ['cta_text', config.cta_text || defaultConfig.cta_text]
+        ])
+      });
+    }
+
+    // Register GSAP ScrollTrigger
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Loading screen
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loading-screen').classList.add('hidden');
+      }, 1500);
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Three.js 3D Car Scene
+    const canvas = document.getElementById('hero-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Create stylized car model
+    const carGroup = new THREE.Group();
+
+    // Car body - main shape
+    const bodyGeometry = new THREE.BoxGeometry(4, 0.8, 1.8);
+    const bodyMaterial = new THREE.MeshStandardMaterial({
+      color: 0x111111,
+      metalness: 0.9,
+      roughness: 0.1
+    });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    body.position.y = 0.4;
+    carGroup.add(body);
+
+    // Car roof/cabin
+    const cabinGeometry = new THREE.BoxGeometry(2, 0.6, 1.5);
+    const cabinMaterial = new THREE.MeshStandardMaterial({
+      color: 0x0a0a0a,
+      metalness: 0.8,
+      roughness: 0.2
+    });
+    const cabin = new THREE.Mesh(cabinGeometry, cabinMaterial);
+    cabin.position.set(-0.3, 1, 0);
+    carGroup.add(cabin);
+
+    // Hood scoop
+    const scoopGeometry = new THREE.BoxGeometry(0.8, 0.3, 0.6);
+    const scoopMaterial = new THREE.MeshStandardMaterial({
+      color: 0x39FF14,
+      metalness: 0.9,
+      roughness: 0.1,
+      emissive: 0x39FF14,
+      emissiveIntensity: 0.3
+    });
+    const scoop = new THREE.Mesh(scoopGeometry, scoopMaterial);
+    scoop.position.set(1, 0.95, 0);
+    carGroup.add(scoop);
+
+    // Wheels
+    const wheelGeometry = new THREE.CylinderGeometry(0.35, 0.35, 0.2, 32);
+    const wheelMaterial = new THREE.MeshStandardMaterial({
+      color: 0x222222,
+      metalness: 0.8,
+      roughness: 0.3
+    });
+
+    const rimMaterial = new THREE.MeshStandardMaterial({
+      color: 0xD4AF37,
+      metalness: 0.9,
+      roughness: 0.1
+    });
+
+    const wheelPositions = [
+      { x: 1.3, y: 0.1, z: 0.9 },
+      { x: 1.3, y: 0.1, z: -0.9 },
+      { x: -1.3, y: 0.1, z: 0.9 },
+      { x: -1.3, y: 0.1, z: -0.9 }
+    ];
+
+    wheelPositions.forEach(pos => {
+      const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(pos.x, pos.y, pos.z);
+      carGroup.add(wheel);
+
+      // Rim
+      const rimGeometry = new THREE.CylinderGeometry(0.2, 0.2, 0.22, 16);
+      const rim = new THREE.Mesh(rimGeometry, rimMaterial);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(pos.x, pos.y, pos.z);
+      carGroup.add(rim);
+    });
+
+    // Headlights
+    const headlightGeometry = new THREE.BoxGeometry(0.1, 0.15, 0.4);
+    const headlightMaterial = new THREE.MeshStandardMaterial({
+      color: 0x39FF14,
+      emissive: 0x39FF14,
+      emissiveIntensity: 1
+    });
+
+    const leftHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
+    leftHeadlight.position.set(2, 0.5, 0.5);
+    carGroup.add(leftHeadlight);
+
+    const rightHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
+    rightHeadlight.position.set(2, 0.5, -0.5);
+    carGroup.add(rightHeadlight);
+
+    // Taillights
+    const taillightMaterial = new THREE.MeshStandardMaterial({
+      color: 0xD4AF37,
+      emissive: 0xD4AF37,
+      emissiveIntensity: 0.8
+    });
+
+    const leftTaillight = new THREE.Mesh(headlightGeometry, taillightMaterial);
+    leftTaillight.position.set(-2, 0.5, 0.5);
+    carGroup.add(leftTaillight);
+
+    const rightTaillight = new THREE.Mesh(headlightGeometry, taillightMaterial);
+    rightTaillight.position.set(-2, 0.5, -0.5);
+    carGroup.add(rightTaillight);
+
+    // Spoiler
+    const spoilerGeometry = new THREE.BoxGeometry(0.1, 0.4, 1.6);
+    const spoilerMaterial = new THREE.MeshStandardMaterial({
+      color: 0x111111,
+      metalness: 0.9,
+      roughness: 0.1
+    });
+    const spoiler = new THREE.Mesh(spoilerGeometry, spoilerMaterial);
+    spoiler.position.set(-1.8, 1.2, 0);
+    carGroup.add(spoiler);
+
+    // Spoiler supports
+    const supportGeometry = new THREE.BoxGeometry(0.3, 0.4, 0.05);
+    const leftSupport = new THREE.Mesh(supportGeometry, spoilerMaterial);
+    leftSupport.position.set(-1.8, 1, 0.6);
+    carGroup.add(leftSupport);
+
+    const rightSupport = new THREE.Mesh(supportGeometry, spoilerMaterial);
+    rightSupport.position.set(-1.8, 1, -0.6);
+    carGroup.add(rightSupport);
+
+    scene.add(carGroup);
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+    directionalLight.position.set(5, 5, 5);
+    scene.add(directionalLight);
+
+    const greenLight = new THREE.PointLight(0x39FF14, 2, 10);
+    greenLight.position.set(3, 2, 0);
+    scene.add(greenLight);
+
+    const goldLight = new THREE.PointLight(0xD4AF37, 1.5, 10);
+    goldLight.position.set(-3, 2, 0);
+    scene.add(goldLight);
+
+    // Camera position
+    camera.position.set(3, 2, 4);
+    camera.lookAt(0, 0, 0);
+
+    // Mouse interaction for parallax
+    let mouseX = 0;
+    let mouseY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    // Animation loop
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Auto rotation
+      carGroup.rotation.y += 0.003;
+
+      // Mouse parallax effect
+      carGroup.rotation.x = mouseY * 0.1;
+      camera.position.x = 3 + mouseX * 0.5;
+      camera.position.y = 2 + mouseY * 0.3;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Handle resize
+    window.addEventListener('resize', () => {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    });
+
+    // GSAP Scroll Animations
+    gsap.utils.toArray('.reveal').forEach(elem => {
+      gsap.fromTo(elem, 
+        { opacity: 0, y: 60 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: elem,
+            start: 'top 85%',
+            toggleActions: 'play none none reverse'
+          }
+        }
+      );
+    });
+
+    // Counter animation
+    const counters = document.querySelectorAll('.counter');
+    counters.forEach(counter => {
+      const target = parseFloat(counter.dataset.target);
+      const isDecimal = target % 1 !== 0;
+      
+      ScrollTrigger.create({
+        trigger: counter,
+        start: 'top 85%',
+        onEnter: () => {
+          gsap.to(counter, {
+            duration: 2,
+            innerHTML: target,
+            snap: { innerHTML: isDecimal ? 0.1 : 1 },
+            ease: 'power2.out'
+          });
+        }
+      });
+    });
+
+    // Speedometer animation
+    const speedometers = document.querySelectorAll('.speedometer-ring');
+    speedometers.forEach(ring => {
+      ScrollTrigger.create({
+        trigger: ring,
+        start: 'top 85%',
+        onEnter: () => {
+          ring.classList.add('active');
+        }
+      });
+    });
+
+    // Interior slider
+    let currentSlide = 0;
+    const slider = document.getElementById('interior-slider');
+    const dots = document.querySelectorAll('.slider-dot');
+    const totalSlides = 3;
+
+    function goToSlide(index) {
+      currentSlide = index;
+      slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('bg-accent', i === currentSlide);
+        dot.classList.toggle('bg-gray-600', i !== currentSlide);
+      });
+    }
+
+    document.getElementById('slider-prev').addEventListener('click', () => {
+      goToSlide(currentSlide === 0 ? totalSlides - 1 : currentSlide - 1);
+    });
+
+    document.getElementById('slider-next').addEventListener('click', () => {
+      goToSlide(currentSlide === totalSlides - 1 ? 0 : currentSlide + 1);
+    });
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => goToSlide(i));
+    });
+
+    // Auto-advance slider
+    setInterval(() => {
+      goToSlide((currentSlide + 1) % totalSlides);
+    }, 6000);
+
+    // 3D Tilt effect for cards
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 10;
+        const rotateY = (centerX - x) / 10;
+        
+        card.style.setProperty('--rotateX', `${rotateX}deg`);
+        card.style.setProperty('--rotateY', `${rotateY}deg`);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.setProperty('--rotateX', '0deg');
+        card.style.setProperty('--rotateY', '0deg');
+      });
+    });
+
+    // Contact form
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalText = btn.querySelector('span').textContent;
+      btn.querySelector('span').textContent = 'SENDING...';
+      btn.disabled = true;
+      
+      setTimeout(() => {
+        btn.querySelector('span').textContent = 'REQUEST SENT ✓';
+        btn.classList.add('bg-gold');
+        
+        setTimeout(() => {
+          btn.querySelector('span').textContent = originalText;
+          btn.classList.remove('bg-gold');
+          btn.disabled = false;
+          e.target.reset();
+        }, 2000);
+      }, 1500);
+    });
+
+    // Play button interaction
+    document.getElementById('play-btn').addEventListener('click', () => {
+      const btn = document.getElementById('play-btn');
+      btn.innerHTML = `
+        <div class="absolute inset-0 rounded-full border-2 border-accent animate-ping opacity-30"></div>
+        <div class="absolute inset-0 rounded-full border-2 border-gold"></div>
+        <div class="absolute inset-2 rounded-full bg-gold/40 backdrop-blur-sm flex items-center justify-center">
+          <svg class="w-8 h-8 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"/>
+          </svg>
+        </div>
+      `;
+    });
+
+    // Smooth scroll for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Navbar background on scroll
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 100) {
+        nav.classList.add('bg-carbon/90');
+      } else {
+        nav.classList.remove('bg-carbon/90');
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d410601c473334a',t:'MTc3MjEyNTQ4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
